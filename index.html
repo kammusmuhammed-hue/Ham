@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ulusal Dijital Hizmet Portalı (Demo)</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body{
+margin:0;
+font-family:'Source Serif 4', serif;
+background:#eef1f5;
+}
+
+.topbar{
+background:#c8102e;
+color:white;
+text-align:center;
+padding:6px;
+font-size:13px;
+}
+
+header{
+background:#1f3c88;
+color:white;
+text-align:center;
+padding:15px;
+font-weight:700;
+}
+
+.container{
+max-width:950px;
+margin:40px auto;
+background:white;
+padding:30px;
+border-radius:8px;
+box-shadow:0 8px 25px rgba(0,0,0,0.08);
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-bottom:15px;
+border:1px solid #cfd6e0;
+border-radius:5px;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#1f3c88;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{background:#14275e;}
+
+.hidden{display:none;}
+
+.result{
+margin-top:20px;
+padding:20px;
+background:#f4f6fa;
+border-left:6px solid #1f3c88;
+}
+
+#map{
+height:350px;
+margin-top:20px;
+border-radius:6px;
+}
+
+.nav{
+background:#163172;
+padding:10px;
+text-align:center;
+}
+
+.nav button{
+width:auto;
+margin:5px;
+padding:8px 15px;
+font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">T.C. Dijital Hizmet Portalı - DEMO</div>
+<header>ULUSAL PARSEL BİLGİ SİSTEMİ</header>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+<h2>Kimlik Doğrulama</h2>
+<input type="text" id="tc" placeholder="T.C. Kimlik No">
+<input type="password" placeholder="Şifre">
+<button onclick="giris()">GİRİŞ YAP</button>
+</div>
+
+<!-- PANEL -->
+<div class="hidden" id="panel">
+
+<div class="nav">
+<button onclick="goster('sorgu')">Parsel Sorgulama</button>
+<button onclick="goster('harita')">Harita Görünümü</button>
+<button onclick="cikis()">Çıkış</button>
+</div>
+
+<div class="container hidden" id="sorgu">
+<h2>Parsel Sorgulama</h2>
+<input type="text" placeholder="İl">
+<input type="text" placeholder="İlçe">
+<input type="number" placeholder="Ada">
+<input type="number" placeholder="Parsel">
+<button onclick="sorgula()">SORGULA</button>
+<div id="sonuc" class="result hidden"></div>
+</div>
+
+<div class="container hidden" id="harita">
+<h2>Harita Görünümü</h2>
+<div id="map"></div>
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+function giris(){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("panel").style.display="block";
+goster('sorgu');
+}
+
+function cikis(){
+location.reload();
+}
+
+function goster(id){
+document.getElementById("sorgu").classList.add("hidden");
+document.getElementById("harita").classList.add("hidden");
+document.getElementById(id).classList.remove("hidden");
+if(id==="harita"){setTimeout(initMap,200);}
+}
+
+function randomSec(arr){
+return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function sorgula(){
+let alan=Math.floor(Math.random()*1000)+300;
+let nitelik=randomSec(["Arsa","Tarla","Konut","Bahçe"]);
+let tapu=randomSec(["Müstakil","Hisseli"]);
+let imar=randomSec(["Konut Alanı","Ticari Alan","Tarım Alanı"]);
+
+let sonuc=document.getElementById("sonuc");
+sonuc.innerHTML=`
+<strong>Parsel Alanı:</strong> ${alan} m²<br>
+<strong>Nitelik:</strong> ${nitelik}<br>
+<strong>Tapu Türü:</strong> ${tapu}<br>
+<strong>İmar Durumu:</strong> ${imar}<br>
+<strong>Sistem Tarihi:</strong> ${new Date().toLocaleDateString()}
+`;
+sonuc.classList.remove("hidden");
+}
+
+let map;
+function initMap(){
+if(map){return;}
+map=L.map('map').setView([39.925533,32.866287],6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,
+}).addTo(map);
+
+L.marker([39.925533,32.866287]).addTo(map)
+.bindPopup("Örnek Parsel Konumu")
+.openPopup();
+}
+</script>
+
+</body>
+</html>
